@@ -1,4 +1,4 @@
-"""Render brain.stl models as rotating, animated AVIFs with a pyrender-like look (no OpenGL needed)."""
+"""Render brain.stl models as rotating, animated WebPs with a pyrender-like look (no OpenGL needed)."""
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -11,22 +11,22 @@ from scipy.ndimage import uniform_filter
 from brain_stl.main import OPENNEURO_URL
 
 
-def save_brain_avif(stl_filepath, output_folder='.', name='brain', fps=33, quality=50, **kwargs):
-    """Animated AVIF of a single model, cropped as tightly as possible."""
-    save_avif([trimesh.load_mesh(stl_filepath)], f'{output_folder}/{name}.avif', fps, quality, **kwargs)
+def save_brain_webp(stl_filepath, output_folder='.', name='brain', fps=20, quality=70, **kwargs):
+    """Animated WebP of a single model, cropped as tightly as possible."""
+    save_webp([trimesh.load_mesh(stl_filepath)], f'{output_folder}/{name}.webp', fps, quality, **kwargs)
 
 
-def save_readme_avif(output_folder='.', name='brain', fps=33, quality=50, **kwargs):
+def save_readme_webp(output_folder='.', name='brain', fps=20, quality=70, **kwargs):
     """README animation: white matter only (threshold 2.5), default settings, and with 'YOUR BRAIN' text side by side."""
     from brain_stl import run_brain_stl
     scan = Path(output_folder) / OPENNEURO_URL.split(':')[-1]
     kw = dict(scan_filepath=str(scan) if scan.is_file() else None,  # reuse the scan instead of downloading it 3 times
               output_folder=output_folder, use_cache=True, stl_name=None, in_template_space=True)
     meshes = [run_brain_stl(**kw, threshold=2.5), run_brain_stl(**kw), run_brain_stl(**kw, text='YOUR', text2='BRAIN')]
-    save_avif(meshes, f'{output_folder}/{name}.avif', fps, quality, **kwargs)
+    save_webp(meshes, f'{output_folder}/{name}.webp', fps, quality, **kwargs)
 
 
-def save_avif(meshes, avif_filepath, fps=33, quality=50, **kwargs):
+def save_webp(meshes, webp_filepath, fps=20, quality=70, **kwargs):
     """Render the meshes side by side (one process each) and crop to the tightest box containing all content."""
     kwargs = {'zoom': .53, **kwargs}  # .53 = scale of the original gif (a 640x480 render, downscaled)
     with ProcessPoolExecutor(len(meshes)) as pool:
@@ -41,11 +41,11 @@ def save_avif(meshes, avif_filepath, fps=33, quality=50, **kwargs):
         for i, part in enumerate(parts):
             frame.paste(part, (i * width, 0))
         frames.append(frame.convert('RGB'))
-    frames[0].save(avif_filepath, save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0,
-                   quality=quality)
+    frames[0].save(webp_filepath, save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0,
+                   quality=quality, method=4)
 
 
-def render_frames(mesh, n=180, size=(640, 480), zoom=1., radius=190, fov=60, light=(80, -190, 80), peak=.57,
+def render_frames(mesh, n=110, size=(640, 480), zoom=1., radius=190, fov=60, light=(80, -190, 80), peak=.57,
                   sharpness=1.1, ambient=.07, wrap=0., occlusion=3., flat=True):
     """Point-splat renderer using a pyrender-style camera and point light: the camera looks along +y from
     y=-radius, the light has 1/d^2 falloff. The mesh spins around z, starting at 180 degrees.
@@ -109,4 +109,4 @@ def close_holes(buf, reach=6):
 
 
 if __name__ == '__main__':
-    save_readme_avif()
+    save_readme_webp()

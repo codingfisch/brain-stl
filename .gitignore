@@ -173,6 +173,7 @@ cython_debug/
 # brain-stl outputs and data
 *.stl
 *.avif
+*.webp
 *.gif
 *.nii.gz
 affine.csv

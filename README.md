@@ -10,7 +10,7 @@ By default, the model is saved as `brain.stl`, but you can customize the filenam
 - **Smoothing**: Achieve a polished surface via iterative Laplacian smoothing ✨
 - **Mesh Reduction**: Simplify the mesh to reduce the size of `brain.stl` ✂️
 
-![brain](https://github.com/codingfisch/brain-stl/releases/download/readme-assets/brain.avif)
+![brain](https://github.com/codingfisch/brain-stl/releases/download/readme-assets/brain.webp)
 
 ## Usage 💻
 To get your first `brain.stl` just run
@@ -64,4 +64,4 @@ Without providing any arguments, it downloads a publicly available scan and crea
 Run `brain-stl --help` (+copy&paste into ChatGPT) to understand the usage of custom settings 💡
 
 ## Share Your Brains 🧠🌐
-Use `animate.py` to get an animated AVIF of your model and share it on social media with the hashtag `#brain-stl` 🤗
+Use `animate.py` to get an animated WebP of your model and share it on social media with the hashtag `#brain-stl` 🤗
